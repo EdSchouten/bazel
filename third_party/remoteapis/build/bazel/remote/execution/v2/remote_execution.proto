@@ -1843,7 +1843,10 @@ message CacheCapabilities {
 
 // Capabilities of the remote execution system.
 message ExecutionCapabilities {
-  // Remote execution may only support a single digest function.
+  // Legacy field for indicating which digest function is supported by
+  // the remote execution system. Implementations should consider the
+  // repeated digest_functions field first, falling back to this
+  // singular field if unset.
   DigestFunction.Value digest_function = 1;
 
   // Whether remote execution is enabled for the particular server/instance.
@@ -1854,6 +1857,10 @@ message ExecutionCapabilities {
 
   // Supported node properties.
   repeated string supported_node_properties = 4;
+
+  // All the digest functions supported by the remote execution system.
+  // If this field is set, it MUST also contain digest_function.
+  repeated DigestFunction.Value digest_functions = 5;
 }
 
 // Details for the tool used to call the API.
