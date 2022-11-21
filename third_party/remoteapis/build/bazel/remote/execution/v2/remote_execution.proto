@@ -933,6 +933,13 @@ message SymlinkNode {
 message Digest {
   // The hash. In the case of SHA-256, it will always be a lowercase hex string
   // exactly 64 characters long.
+  //
+  // For any digest function having enumeration value 8 or higher, the hash MUST
+  // be prefixed with the shortest decimal representation of the enumeration
+  // value, followed by a colon. For example, for BLAKE3CONCAT, a hash may be
+  // "8:bb1d2c5731351d75e147129060313a04c9cb59edb7ffda0873470f891198cf2b". This
+  // prevents ambiguities between digest functions generating hashes of equal
+  // length.
   string hash = 1;
 
   // The size of the blob, in bytes.
@@ -1743,6 +1750,26 @@ message DigestFunction {
     // cryptographic hash function and its collision properties are not strongly guaranteed.
     // See https://github.com/aappleby/smhasher/wiki/MurmurHash3 .
     MURMUR3 = 7;
+
+    // The BLAKE3 digest function, as described in
+    // https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf ,
+    // with the following modifications:
+    //
+    // - Extendable Output (section 2.6) is not used. Hashes always use
+    //   BLAKE3's default size of 256 bits.
+    // - The Chunk Counter (section 7.5) is always set to zero.
+    // - The ROOT domain flag (section 7.7) is never set.
+    //
+    // These modifications cause the hash of a blob to be identical to
+    // the chaining value it would have if placed at an arbitrary
+    // location in the tree structure of a larger blob. This permits
+    // implementations to store large blobs as a decomposed sequence of
+    // 2^k sized chunks, where k >= 10, while being able to validate
+    // integrity at the chunk level.
+    //
+    // Test vectors of this digest function can be found in the
+    // accompanying blake3concat_test_vectors.json.
+    BLAKE3CONCAT = 8;
   }
 }
 
