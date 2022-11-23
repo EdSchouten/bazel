@@ -59,6 +59,7 @@ public class DigestHashFunction {
     }
   }
 
+  public static final DigestHashFunction BLAKE3CONCAT = register(new Blake3concatHashFunction(), "BLAKE3CONCAT");
   public static final DigestHashFunction SHA1 = register(Hashing.sha1(), "SHA-1", "SHA1");
   public static final DigestHashFunction SHA256 = register(Hashing.sha256(), "SHA-256", "SHA256");
   public static final DigestHashFunction SHA384 = register(Hashing.sha384(), "SHA-384", "SHA384");
