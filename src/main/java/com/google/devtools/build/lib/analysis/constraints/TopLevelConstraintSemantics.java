@@ -18,7 +18,6 @@ import static java.util.stream.Collectors.joining;
 
 import com.google.auto.value.AutoValue;
 import com.google.common.base.Preconditions;
-import com.google.common.base.Verify;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
@@ -489,30 +488,32 @@ public class TopLevelConstraintSemantics {
     } else {
       asProvider = topLevelTarget;
     }
-    SupportedEnvironmentsProvider provider =
-        Verify.verifyNotNull(asProvider.getProvider(SupportedEnvironmentsProvider.class));
     ImmutableSet.Builder<MissingEnvironment> ans = ImmutableSet.builder();
-    for (Label unsupportedEnv :
-        RuleContextConstraintSemantics.getUnsupportedEnvironments(
-            provider.getRefinedEnvironments(), expectedEnvironments)) {
-      // We apply this filter because the target might also not support default environments in
-      // other environment groups. We don't care about those. We only care about the environments
-      // explicitly referenced.
-      if (!expectedEnvironmentLabels.contains(unsupportedEnv)) {
-        continue;
-      }
+    SupportedEnvironmentsProvider provider =
+        asProvider.getProvider(SupportedEnvironmentsProvider.class);
+    if (provider != null) {
+      for (Label unsupportedEnv :
+          RuleContextConstraintSemantics.getUnsupportedEnvironments(
+              provider.getRefinedEnvironments(), expectedEnvironments)) {
+        // We apply this filter because the target might also not support default environments in
+        // other environment groups. We don't care about those. We only care about the environments
+        // explicitly referenced.
+        if (!expectedEnvironmentLabels.contains(unsupportedEnv)) {
+          continue;
+        }
 
-      List<Label> envAndFulfillers = new ArrayList<>();
-      envAndFulfillers.add(unsupportedEnv);
-      for (EnvironmentLabels envGroup : provider.getStaticEnvironments().getGroups()) {
-        envAndFulfillers.addAll(envGroup.getFulfillers(unsupportedEnv).toList());
+        List<Label> envAndFulfillers = new ArrayList<>();
+        envAndFulfillers.add(unsupportedEnv);
+        for (EnvironmentLabels envGroup : provider.getStaticEnvironments().getGroups()) {
+          envAndFulfillers.addAll(envGroup.getFulfillers(unsupportedEnv).toList());
+        }
+        RemovedEnvironmentCulprit culprit = null;
+        for (int i = 0; i < envAndFulfillers.size() && culprit == null; i++) {
+          culprit = provider.getRemovedEnvironmentCulprit(envAndFulfillers.get(i));
+        }
+        // culprit could still be null here. See MissingEnvironment class comments for implications.
+        ans.add(new MissingEnvironment(unsupportedEnv, culprit));
       }
-      RemovedEnvironmentCulprit culprit = null;
-      for (int i = 0; i < envAndFulfillers.size() && culprit == null; i++) {
-        culprit = provider.getRemovedEnvironmentCulprit(envAndFulfillers.get(i));
-      }
-      // culprit could still be null here. See MissingEnvironment class comments for implications.
-      ans.add(new MissingEnvironment(unsupportedEnv, culprit));
     }
     return ans.build();
   }
