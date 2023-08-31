@@ -500,6 +500,7 @@ public class ExecutionTool {
       try (SilentCloseable c = Profiler.instance().profile("outputService.startBuild")) {
         modifiedOutputFiles =
             outputService.startBuild(
+                env.getDirectories().getOutputPath(env.getWorkspaceName()),
                 env.getReporter(), buildId, request.getBuildOptions().finalizeActions);
         informedOutputServiceToStartTheBuild = true;
       }

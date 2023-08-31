@@ -110,6 +110,7 @@ public interface OutputService {
   /**
    * Start the build.
    *
+   * @param outputPath absolute path pointing to the output directory
    * @param buildId the UUID build identifier
    * @param finalizeActions whether this build is finalizing actions so that the output service can
    *     track output tree modifications
@@ -117,7 +118,11 @@ public interface OutputService {
    * @throws BuildFailedException if build preparation failed
    * @throws InterruptedException
    */
-  ModifiedFileSet startBuild(EventHandler eventHandler, UUID buildId, boolean finalizeActions)
+  ModifiedFileSet startBuild(
+      Path outputPath,
+      EventHandler eventHandler,
+      UUID buildId,
+      boolean finalizeActions)
       throws BuildFailedException, AbruptExitException, InterruptedException;
 
   /** Flush and wait for in-progress downloads. */
